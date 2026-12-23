@@ -151,7 +151,7 @@ async function digita(el, texto, ms) {
   for (const c of texto) { el.textContent += c; await espera(ms); }
 }
 
-btn.onclick = async () => {
+async function roda() {
   btn.disabled = true;
   btn.style.visibility = "hidden";
   term.textContent = "$ ";
@@ -176,6 +176,20 @@ btn.onclick = async () => {
   btn.textContent = "↻ de novo";
   btn.disabled = false;
   btn.style.visibility = "visible";
+}
+
+// "de novo": volta para a tela de digitar o run()
+btn.onclick = () => {
+  cancelAnimationFrame(quadroId);
+  ctx.clearRect(0, 0, innerWidth, innerHeight);
+  svg.classList.remove("go");
+  term.textContent = "$ ";
+  term.style.visibility = "hidden";
+  msg.textContent = "";
+  btn.style.visibility = "hidden";
+  entrada.value = "";
+  document.getElementById("dica").textContent = "// digite run() e aperte enter";
+  cmd.hidden = false;
 };
 msg.style.whiteSpace = "pre-line";
 
@@ -191,7 +205,7 @@ cmd.onsubmit = e => {
   entrada.blur();               // fecha o teclado antes da animação
   cmd.hidden = true;
   term.style.visibility = "visible";
-  btn.onclick();
+  roda();
 };
 </script>
 </body>
