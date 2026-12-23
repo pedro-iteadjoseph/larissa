@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>florescer.js</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0b0f17;color:#7ee787;font-family:ui-monospace,Menlo,Consolas,monospace;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
+#term{width:100%;max-width:420px;text-align:left;font-size:13px;line-height:1.7;min-height:92px;white-space:pre-wrap}
+svg{width:100%;max-width:440px;height:auto;max-height:50vh;overflow:visible}
+svg path,svg ellipse{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:0}
+.go path,.go ellipse{animation:draw var(--t,1.4s) ease forwards;animation-delay:var(--d)}
+@keyframes draw{0%{opacity:1;stroke-dashoffset:1}100%{opacity:1;stroke-dashoffset:0}}
+.stem{stroke:#56d364;filter:drop-shadow(0 0 5px #2ea043)}
+.petal{stroke:#fff;filter:drop-shadow(0 0 6px #cfe4ff)}
+.go .petal{animation:draw var(--t,1.4s) ease forwards,fill 4s ease-in-out 4.5s forwards;animation-delay:var(--d),4.5s}
+@keyframes fill{to{fill:rgba(255,255,255,.2)}}
+svg path.petal{fill:rgba(255,255,255,0)}
+svg path.rosa{fill:rgba(225,20,45,0);stroke:#ff3b52;filter:drop-shadow(0 0 5px #d0102a)}
+.go path.rosa{animation:draw var(--t,1.4s) ease forwards,cor 4s ease-in-out 4s forwards;animation-delay:var(--d),4s}
+@keyframes cor{to{fill:rgba(225,20,45,.34)}}
+.vein{stroke:#cfe0ff;stroke-width:1.2}
+.pollen{stroke:#ffd166;filter:drop-shadow(0 0 4px #ffb000)}
+#msg{color:#fff;font-size:14px;line-height:1.6;max-width:360px;min-height:118px;margin-top:14px}
+button{margin-top:10px;background:none;border:1px solid #7ee787;color:#7ee787;font:inherit;padding:12px 26px;border-radius:8px;cursor:pointer}
+button:hover,button:focus-visible{background:#7ee78722}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity 3s}
+#topo{position:relative;width:100%;max-width:420px}
+#term{visibility:hidden}
+#cmd{position:absolute;top:0;left:0;right:0;text-align:left;font-size:16px}
+#cmd div{display:flex;gap:8px}
+#entrada{flex:1;min-width:0;background:none;border:0;border-bottom:1px dashed #7ee78766;border-radius:0;outline:0;color:#7ee787;caret-color:#7ee787;font:inherit}
+#entrada::placeholder{color:#7ee78755}
+#dica{display:block;margin-top:8px;font-size:13px;color:#8b949e}
+#run{visibility:hidden}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="topo">
+<div id="term">$ </div>
+<form id="cmd">
+  <div><label for="entrada">$</label><input id="entrada" placeholder="digite run()" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="go"></div>
+  <small id="dica" aria-live="polite">// digite run() e aperte enter</small>
+</form>
+</div>
+<svg id="lily" viewBox="-32 40 384 365" aria-label="Um lírio branco entre duas rosas vermelhas"></svg>
+<div id="msg" aria-live="polite"></div>
+<button id="run">↻ de novo</button>
+
+<script>
+// ===== EDITE AQUI =====
+const NOME = "Larissa Ramos";
+const MENSAGEM = "Fiz essas flores pra você,\ne estas não murcham.\nAs suas favoritas, aqui, enquanto\nnão posso entregá-las pessoalmente. 🤍";
+// ======================
+
+const NS = "http://www.w3.org/2000/svg";
+const svg = document.getElementById("lily");
+
+function draw(d, cls, delay, time = 1.4, transform, tag = "path", attrs = {}) {
+  const el = document.createElementNS(NS, tag);
+  if (d) el.setAttribute("d", d);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  el.setAttribute("class", cls);
+  el.setAttribute("pathLength", "1");
+  if (transform) el.setAttribute("transform", transform);
+  el.style.setProperty("--d", delay + "s");
+  el.style.setProperty("--t", time + "s");
+  svg.appendChild(el);
+}
+
+// caule e folhas
+draw("M160 395 C150 330 175 270 160 185", "stem", 0, 1.8);
+draw("M157 340 C110 325 80 285 62 232 C112 248 148 290 157 340", "stem", 1.0);
+draw("M161 300 C205 290 238 252 252 198 C205 212 170 252 161 300", "stem", 1.4);
+
+// pétalas: [ângulo, escala]
+const petala = "M0 0 C-24 -22 -36 -70 -14 -108 Q-6 -122 0 -132 Q6 -122 14 -108 C36 -70 24 -22 0 0";
+[[-52,1],[52,1],[0,1.08],[-98,.86],[98,.86],[-24,.82],[24,.82]].forEach(([a, s], i) => {
+  const t = `translate(160 185) rotate(${a}) scale(${s})`;
+  draw(petala, "petal", 2 + i * .35, 1.5, t);
+  draw("M0 -10 Q3 -55 0 -100", "vein", 3 + i * .35, 1, t);
+});
+
+// estames
+[[-34,-78],[-13,-95],[10,-90],[32,-72]].forEach(([x, y], i) => {
+  draw(`M160 183 Q${160 + x * .2} ${185 + y * .7} ${160 + x} ${185 + y}`, "pollen", 5 + i * .15, .8);
+  draw(null, "pollen", 5.7 + i * .15, .4, null, "ellipse", { cx: 160 + x, cy: 185 + y, rx: 5, ry: 3 });
+});
+
+// rosas, uma de cada lado
+const contorno = "M-34 -8 C-30 -34 -8 -38 0 -29 C8 -38 30 -34 34 -8 C40 22 18 38 0 38 C-18 38 -40 22 -34 -8Z";
+const miolo = [
+  "M-34 -8 C-22 16 4 24 22 6",
+  "M34 -8 C28 18 2 32 -20 22",
+  "M-23 -6 C-20 -28 20 -30 23 -8 C18 12 -12 16 -15 -2 C-13 -18 11 -20 12 -6 C10 4 -4 5 -3 -4"
+];
+[-1, 1].forEach(lado => {
+  const x = 160 + lado * 140, y = 262;
+  draw(`M${x - lado * 16} 395 C${x - lado * 20} 362 ${x + lado * 6} 335 ${x} ${y + 36}`, "stem", 1.2, 1.6);
+  draw(`M${x - lado * 11} 355 q${lado * 30} 4 ${lado * 38} -30 q${-lado * 34} 0 ${-lado * 38} 30`, "stem", 2.2, 1.2);
+  const t = `translate(${x} ${y}) rotate(${lado * 12})`;
+  draw(contorno, "rosa", 3, 1.6, t);
+  miolo.forEach((d, i) => draw(d, "rosa", 3.6 + i * .4, 1.2, t));
+});
+
+const term = document.getElementById("term");
+const msg = document.getElementById("msg");
+const btn = document.getElementById("run");
+const espera = ms => new Promise(r => setTimeout(r, ms));
+
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+const chars = "{}()<>;=/01*+";
+let pts = [], quadroId;
+
+// amostra os pontos das próprias linhas do lírio neon, para o encaixe ser exato
+function preparaCodigo() {
+  const r = devicePixelRatio || 1, W = innerWidth, H = innerHeight;
+  cv.width = W * r; cv.height = H * r; ctx.setTransform(r, 0, 0, r, 0, 0);
+  pts = [];
+  svg.querySelectorAll("path:not(.vein)").forEach(el => {
+    const L = el.getTotalLength(), m = el.getScreenCTM(), n = Math.max(6, Math.round(L / 6));
+    const cor = el.classList.contains("rosa") ? "#ff4d62" : el.classList.contains("stem") ? "#6fd08a" : el.classList.contains("pollen") ? "#ffd166" : "#fff";
+    for (let i = 0; i < n; i++) {
+      const p = el.getPointAtLength(L * i / n).matrixTransform(m);
+      pts.push({ tx: p.x, ty: p.y, x: Math.random() * W, y: Math.random() * H,
+        c: chars[i % chars.length], d: Math.random() * 900, cor });
+    }
+  });
+}
+
+function animaCodigo() {
+  const ini = performance.now();
+  const quadro = agora => {
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    ctx.font = "10px monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (const p of pts) {
+      let k = Math.min(1, Math.max(0, (agora - ini - p.d) / 2600));
+      k = 1 - Math.pow(1 - k, 3);
+      ctx.globalAlpha = .2 + .8 * k;
+      ctx.fillStyle = k < .6 ? "#7ee787" : p.cor;
+      ctx.fillText(p.c, p.x + (p.tx - p.x) * k, p.y + (p.ty - p.y) * k + Math.sin(agora / 600 + p.d) * (1 - k) * 8);
+    }
+    quadroId = requestAnimationFrame(quadro);
+  };
+  quadroId = requestAnimationFrame(quadro);
+}
+
+async function digita(el, texto, ms) {
+  for (const c of texto) { el.textContent += c; await espera(ms); }
+}
+
+btn.onclick = async () => {
+  btn.disabled = true;
+  btn.style.visibility = "hidden";
+  term.textContent = "$ ";
+  msg.textContent = "";
+  svg.classList.remove("go");
+  cancelAnimationFrame(quadroId);
+  cv.style.transition = "none"; cv.style.opacity = 1;
+  await digita(term, `npm run florescer --para="${NOME}"`, 45);
+  await espera(400);
+  term.textContent += "\n> compilando pétalas...";
+  preparaCodigo();
+  animaCodigo();                 // 1) o código forma o lírio
+  await espera(4300);
+  term.textContent += " ok\n> renderizando...";
+  svg.classList.add("go");       // 2) o neon se desenha por cima
+  await espera(2000);
+  cv.style.transition = ""; cv.style.opacity = 0;   // 3) o código some
+  await espera(6500);
+  cancelAnimationFrame(quadroId);
+  term.textContent += "\n> 0 erros, 1 lírio, 2 rosas 🌹";
+  await digita(msg, MENSAGEM, 50);
+  btn.textContent = "↻ de novo";
+  btn.disabled = false;
+  btn.style.visibility = "visible";
+};
+msg.style.whiteSpace = "pre-line";
+
+const cmd = document.getElementById("cmd"), entrada = document.getElementById("entrada");
+cmd.onsubmit = e => {
+  e.preventDefault();
+  const v = entrada.value.toLowerCase().replace(/[\s;]/g, "");
+  if (v !== "run()" && v !== "run") {
+    document.getElementById("dica").textContent = "// comando não encontrado. tente: run()";
+    entrada.value = "";
+    return;
+  }
+  entrada.blur();               // fecha o teclado antes da animação
+  cmd.hidden = true;
+  term.style.visibility = "visible";
+  btn.onclick();
+};
+</script>
+</body>
+</html>
